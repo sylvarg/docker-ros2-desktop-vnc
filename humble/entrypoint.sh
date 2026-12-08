@@ -111,68 +111,6 @@ EOF
     cp -r /root/.ros/rosdep $HOME/.ros/rosdep
     chown -R $USER:$USER $HOME/.ros
 
-    # ssh to robot. Put the public key on the robot!
-    mkdir -p $HOME/.ssh
-    chmod 700 $HOME/.ssh
-    cat << EOF > $HOME/.ssh/id_rsa_turtlebot3
------BEGIN OPENSSH PRIVATE KEY-----
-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
------END OPENSSH PRIVATE KEY-----
-EOF
-    chmod 600 $HOME/.ssh/id_rsa_turtlebot3
-    touch $HOME/.ssh/config
-    chmod 600 $HOME/.ssh/config
-    echo 'Match host="192.168.*"' >> $HOME/.ssh/config
-    echo 'IdentityFile ~/.ssh/id_rsa_turtlebot3' >> $HOME/.ssh/config
-    echo 'StrictHostKeyChecking no' >> $HOME/.ssh/config
-    chown -R $USER:$USER $HOME/.ssh
-
     # Add terminator shortcut
     mkdir -p $HOME/Desktop
     cat << EOF > $HOME/Desktop/terminator.desktop
@@ -450,6 +388,28 @@ EOF
 
     touch $SETUP_FILE
 fi # END SETUP
+
+# Compose provides an optional, read-only key after the image has been built.
+mounted_key=/run/secrets/robot_ssh_key
+if [ -s "$mounted_key" ]; then
+    ssh_user=${USER:-root}
+    ssh_home=$(getent passwd "$ssh_user" | cut -d: -f6)
+    if [ -z "$ssh_home" ]; then
+        printf 'Cannot find a home directory for the SSH user %s\n' "$ssh_user" >&2
+        exit 1
+    fi
+    ssh_dir="$ssh_home/.ssh"
+    identity="$ssh_dir/id_rsa_turtlebot3"
+    install -d -m 700 -o "$ssh_user" -g "$ssh_user" "$ssh_dir" || exit 1
+    if [ ! -e "$identity" ] && [ ! -L "$identity" ]; then
+        install -m 600 -o "$ssh_user" -g "$ssh_user" "$mounted_key" "$identity" || exit 1
+    fi
+    if [ ! -e "$ssh_dir/config" ] && [ ! -L "$ssh_dir/config" ]; then
+        printf 'Match host 192.168.*\n    IdentityFile ~/.ssh/id_rsa_turtlebot3\n' > "$ssh_dir/config"
+        chmod 600 "$ssh_dir/config"
+        chown "$ssh_user:$ssh_user" "$ssh_dir/config"
+    fi
+fi
 
 echo "============================================================================================"
 echo "NOTE 1: --security-opt seccomp=unconfined flag is required to launch Ubuntu Jammy based image."

@@ -17,8 +17,8 @@ Windows PowerShell (Linux containers):
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\jazzy-webots-rosconfr\build.ps1
 ```
 
-Both scripts rebuild `ros2-desktop-vnc:jazzy-webots-external` from this checkout,
-then produce `ros2-desktop-vnc:jazzy-webots-rosconfr`. They work from any current
+Both scripts rebuild `sylvarg/ros2-desktop-vnc:jazzy-webots-external` from this checkout,
+then produce `sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr`. They work from any current
 directory. From inside this directory, use `bash build.sh` or shorten the script
 path in the PowerShell command to `.\build.ps1`.
 
@@ -30,13 +30,14 @@ your runtime to use `WEBOTS_BACKEND=bundled` instead of the supplied external
 Compose configuration. Both modes use the same ROSCon output tag; the most
 recent build determines its backend.
 
-Extra Docker arguments apply to the final ROSCon build, for example:
+Extra Docker arguments can configure the ROSCon build. For example:
 
 ```sh
 bash jazzy-webots-rosconfr/build.sh external --no-cache --build-arg ROSCONFR_REF=main
 ```
 
-For external cross-builds, `--platform` is also forwarded to the parent build.
+`--no-cache` applies to both builds. For external cross-builds, `--platform`
+is also forwarded to the parent build.
 Backend and parent-repository arguments are set by the script to use the base
 it just built. Use `docker build` directly if you need a custom parent image.
 
@@ -60,27 +61,11 @@ Use `env.linux` on Linux. On Windows PowerShell:
 
 ## Optional SSH private key
 
-To include a robot SSH private key, pass it as a BuildKit secret to the script:
+In the root `env.*` file passed to Compose, set `ROSCONFR_SSH_KEY_PATH` to the
+absolute path of the private key on the host. Install the matching public key in
+`~/.ssh/authorized_keys` of the robot account. The same Compose command works
+with `ROSCONFR_SSH_KEY_PATH` empty.
 
-```sh
-bash jazzy-webots-rosconfr/build.sh external \
-  --secret id=rosconfr_ssh_key,src=/absolute/path/to/id_rsa_car_rosconfr \
-  --build-arg ROSCONFR_REF=main
-```
-
-Windows PowerShell:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\jazzy-webots-rosconfr\build.ps1 -WebotsVariant external --secret "id=rosconfr_ssh_key,src=C:\path\to\id_rsa_car_rosconfr"
-```
-
-When the secret is provided:
-
-- the image stores it internally as a seed file
-- at container startup, the `jazzy-webots` entrypoint copies it into the runtime user's home
-- the final path is `~/.ssh/id_rsa_car_rosconfr`
-- a `~/.ssh/config` file is also seeded with a `Match host="10.10.10.*"` rule
-- permissions are enforced as `700` on `~/.ssh` and `600` on the private key
-
-The copy is non-destructive: if the user already has a file at that path in a
-mounted or persistent home directory, the image does not overwrite it.
+The key is mounted read-only and copied to `~/.ssh/id_rsa_car_rosconfr` at
+startup. A newly created SSH config selects that identity for `10.10.10.*`.
+Existing SSH keys and config files are preserved.

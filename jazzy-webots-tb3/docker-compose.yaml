@@ -2,7 +2,7 @@ name: ros2-jazzy-tb3
 
 services:
   ros-desktop-vnc:
-    image: ros2-desktop-vnc:jazzy-webots-tb3
+    image: sylvarg/ros2-desktop-vnc:jazzy-webots-tb3
     container_name: ros2_desktop_vnc_jazzy_tb3
     environment:
       TZ: "${TZ:-Europe/Paris}"
@@ -22,3 +22,9 @@ services:
       - type: bind
         source: ${WEBOTS_SHARED_HOST_DIR:?Set WEBOTS_SHARED_HOST_DIR in the selected env file}
         target: /home/turtle/.webots_shared
+      - type: bind
+        source: ${TB3_SSH_KEY_PATH:-../ssh-key.empty}
+        target: /run/secrets/robot_ssh_key
+        read_only: true
+        bind:
+          create_host_path: false

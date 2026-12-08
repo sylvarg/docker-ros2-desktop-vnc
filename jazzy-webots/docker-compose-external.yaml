@@ -5,7 +5,7 @@ services:
         # Build a Linux container that includes ROS 2 + webots_ros2 but expects
         # the Webots GUI/simulator to run natively on the host OS.
         WEBOTS_BACKEND: external
-    image: ros2-desktop-vnc:jazzy-webots-external
+    image: sylvarg/ros2-desktop-vnc:jazzy-webots-external
     container_name: ros2_desktop_vnc_jazzy_external
     shm_size: "512m"
     ports:

@@ -19,18 +19,14 @@ Sous Windows PowerShell :
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\jazzy-webots-tb3-ned2\build.ps1
 ```
 
-Si la clé privée `jazzy-webots-tb3/ssh/id_ed25519_tb3_tp` est présente, le
-script construit l'image TB3 avec cette clé via le secret BuildKit existant.
-La détection de la clé et le calcul de son empreinte sont assurés par le
-script de build TB3 commun.
-Sinon, il réutilise le tag TB3 local s'il existe, ou construit l'image TB3.
-L'image Ned2 hérite de la clé SSH intégrée à l'image TB3. La clé privée est
-ignorée par Git. La [clé publique](../jazzy-webots-tb3/ssh/id_ed25519_tb3_tp.pub)
-est versionnée.
+Les scripts construisent `sylvarg/ros2-desktop-vnc:jazzy-webots-external`,
+`sylvarg/ros2-desktop-vnc:jazzy-webots-tb3` puis
+`sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2` depuis les sources du dépôt.
+L'option `--no-cache` s'applique aux trois images. Le Dockerfile accepte
+`--build-arg BASE_IMAGE=…` pour choisir un autre parent TB3 sans clé privée.
 
-Le Dockerfile accepte `--build-arg BASE_IMAGE=…` pour partir d'un autre tag
-de la variante TB3 lors d'un `docker build` direct. Compose reprend les montages
-et les réglages du TB3. Par exemple, avec le fichier d'environnement macOS :
+Compose utilise le même tag que le script de build et reprend les montages et
+réglages du TB3. Pour lancer la variante avec le fichier d'environnement macOS :
 
 ```sh
 docker compose --env-file env.macos -f jazzy-webots-tb3-ned2/docker-compose.yaml up -d
@@ -39,6 +35,23 @@ docker compose --env-file env.macos -f jazzy-webots-tb3-ned2/docker-compose.yaml
 Sous Windows ou Linux, utiliser `env.windows` ou `env.linux` à la racine du dépôt.
 Ouvrir le bureau sur `http://127.0.0.1:6080`. Arrêter l'ancien service s'il
 utilise déjà ce port.
+
+## Fournir la clé SSH au démarrage
+
+Déployer la clé publique sur chaque TurtleBot3 dans `~/.ssh/authorized_keys`
+du compte utilisé sur le robot. Dans le fichier d'environnement passé à
+`--env-file`, renseigner le **chemin absolu sur l'hôte** vers la clé privée
+correspondante :
+
+```dotenv
+TB3_SSH_KEY_PATH=/chemin/vers/jazzy-webots-tb3/ssh/id_ed25519_tb3_tp
+```
+
+Utiliser la même commande Compose que ci-dessus. La clé privée est montée en
+lecture seule et copiée dans `~/.ssh/id_rsa_tb3` avec les droits `600` au
+démarrage. Pour la simulation, laisser `TB3_SSH_KEY_PATH` vide. Voir la
+[configuration SSH du TB3](../jazzy-webots-tb3/README.md#optional-ssh-key-for-the-labs)
+pour les détails.
 
 ## Démarrer Webots sur l’hôte
 

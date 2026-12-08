@@ -244,42 +244,25 @@ configure_rosdep() {
     ensure_owned "$CONTAINER_USER" "$ros_dir"
 }
 
-# Seed the runtime home with any SSH material baked into the image. The copy is
-# intentionally non-destructive so a mounted home directory or user-managed SSH
-# config keeps taking precedence over the image defaults.
+# Compose supplies the optional key as a read-only file. Keep existing keys and
+# SSH configuration when the desktop user's home already contains them.
 configure_ssh() {
-    local seed_dir="/etc/skel/.ssh"
+    local mounted_key=/run/secrets/robot_ssh_key
     local ssh_dir="$HOME_DIR/.ssh"
-    local seed_path target_path key_path
+    local identity="${ROBOT_SSH_IDENTITY:-id_rsa_tb3}"
+    local host_pattern="${ROBOT_SSH_HOST_PATTERN:-*}"
 
-    [[ -d "$seed_dir" ]] || return 0
+    [[ -s "$mounted_key" ]] || return 0
 
-    install -d -m 700 "$ssh_dir"
-
-    shopt -s nullglob
-    for seed_path in "$seed_dir"/*; do
-        target_path="$ssh_dir/$(basename "$seed_path")"
-        copy_if_missing "$seed_path" "$target_path" "$CONTAINER_USER"
-    done
-    shopt -u nullglob
-
-    chmod 700 "$ssh_dir"
-
-    if [[ -f "$ssh_dir/config" ]]; then
-        chmod 600 "$ssh_dir/config"
+    install -d -m 700 -o "$CONTAINER_USER" -g "$CONTAINER_USER" "$ssh_dir"
+    if [[ ! -e "$ssh_dir/$identity" && ! -L "$ssh_dir/$identity" ]]; then
+        install -m 600 -o "$CONTAINER_USER" -g "$CONTAINER_USER" "$mounted_key" "$ssh_dir/$identity"
     fi
-
-    shopt -s nullglob
-    for key_path in "$ssh_dir"/id_*; do
-        if [[ "$key_path" == *.pub ]]; then
-            chmod 644 "$key_path"
-        else
-            chmod 600 "$key_path"
-        fi
-    done
-    shopt -u nullglob
-
-    ensure_owned "$CONTAINER_USER" "$ssh_dir"
+    if [[ ! -e "$ssh_dir/config" && ! -L "$ssh_dir/config" ]]; then
+        printf 'Match host %s\n    IdentityFile ~/.ssh/%s\n' "$host_pattern" "$identity" > "$ssh_dir/config"
+        chmod 600 "$ssh_dir/config"
+        chown "$CONTAINER_USER:$CONTAINER_USER" "$ssh_dir/config"
+    fi
 }
 
 # When Webots runs on the host, `webots_ros2` expects a shared host/container

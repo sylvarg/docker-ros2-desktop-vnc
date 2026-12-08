@@ -1,6 +1,4 @@
-# syntax=docker/dockerfile:1.7
-
-ARG BASE_IMAGE=ros2-desktop-vnc:jazzy-webots-tb3
+ARG BASE_IMAGE=sylvarg/ros2-desktop-vnc:jazzy-webots-tb3
 FROM ${BASE_IMAGE}
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]

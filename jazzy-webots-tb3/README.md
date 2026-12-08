@@ -1,4 +1,4 @@
-# sylvarg/docker-ros2-desktop-vnc:jazzy-webots-tb3
+# sylvarg/ros2-desktop-vnc:jazzy-webots-tb3
 
 TurtleBot3 desktop for robotics labs based on the current [`jazzy-webots`](../jazzy-webots/README.md)
 sources. Webots always runs natively on the host: there is no backend to select
@@ -57,68 +57,41 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 The script first calls the sibling `jazzy-webots/build.sh` (or `build.ps1`) to
-build `ros2-desktop-vnc:jazzy-webots-external`, then builds and loads
-`ros2-desktop-vnc:jazzy-webots-tb3`. The TB3 Dockerfile uses that standard external
-tag as its default `BASE_IMAGE`. It uses the current checkout rather than a
-potentially older published parent. Keep both directories in the repository.
-Run this script again after changing the parent image sources.
+build `sylvarg/ros2-desktop-vnc:jazzy-webots-external`, then builds and loads
+`sylvarg/ros2-desktop-vnc:jazzy-webots-tb3`. The TB3 Dockerfile uses that standard external
+tag as its default `BASE_IMAGE`. Both builds use the current checkout. Add `--no-cache` to rebuild both images
+without cache.
 
 The local image inheritance is:
 
 ```text
-ros2-desktop-vnc:jazzy-webots-external  (jazzy-webots/Dockerfile, external)
-└── ros2-desktop-vnc:jazzy-webots-tb3   (jazzy-webots-tb3/Dockerfile)
-    └── ros2-desktop-vnc:jazzy-webots-tb3-ned2
+sylvarg/ros2-desktop-vnc:jazzy-webots-external  (jazzy-webots/Dockerfile, external)
+└── sylvarg/ros2-desktop-vnc:jazzy-webots-tb3   (jazzy-webots-tb3/Dockerfile)
+    └── sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2
 ```
 
 The Dockerfile can also be built directly once the local parent exists. Its
 `BASE_IMAGE` build argument can select an already-built compatible Jazzy external
-image when needed.
+image built without private keys.
 
 ## Optional SSH key for the labs
 
-The build scripts automatically detect the private key
-`ssh/id_ed25519_tb3_tp` next to this variant's Dockerfile. When it exists,
-`bash build.sh` and `build.ps1` pass it as the `tb3_ssh_key` BuildKit secret and
-derive its public fingerprint for cache invalidation. A separate `.pub` file
-is not required for this detection. If the private key is absent, the image is
-built without a lab key.
+Install the public key for your lab on each TurtleBot3 under the robot account's
+`~/.ssh/authorized_keys`. In the root `env.*` file you pass to Compose, set
+`TB3_SSH_KEY_PATH` to the absolute path of the matching private key on the
+host. For the existing lab key, this is the local file at
+`jazzy-webots-tb3/ssh/id_ed25519_tb3_tp`. The repository tracks the
+[lab public key](./ssh/id_ed25519_tb3_tp.pub).
 
-The parent entrypoint handles SSH initialization. To use a key at another path,
-pass its secret and fingerprint explicitly; an explicit `tb3_ssh_key` secret
-takes precedence over the automatically detected key:
+Compose mounts the key read-only and the entrypoint copies it to
+`~/.ssh/id_rsa_tb3` with mode `600`. If `~/.ssh/config` is absent, the
+entrypoint creates a config that selects this identity. If you already manage
+your own SSH config, you can select the lab key with
+`ssh -i ~/.ssh/id_rsa_tb3 user@robot-address`.
 
-```sh
-labs_key="$HOME/.ssh/id_ed25519_tb3_tp"
-labs_fingerprint="$(ssh-keygen -y -f "$labs_key" | ssh-keygen -lf - | awk '{print $2}')"
-bash build.sh \
-  --secret "id=tb3_ssh_key,src=$labs_key" \
-  --build-arg "TB3_SSH_KEY_FINGERPRINT=$labs_fingerprint"
-```
-
-Windows PowerShell:
-
-```powershell
-$LabsKey = Join-Path $HOME ".ssh\id_ed25519_tb3_tp"
-$LabsFingerprint = ((ssh-keygen -y -f "$LabsKey" | ssh-keygen -lf -) -split '\s+')[1]
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 --secret "id=tb3_ssh_key,src=$LabsKey" --build-arg "TB3_SSH_KEY_FINGERPRINT=$LabsFingerprint"
-```
-
-The key is optional. When supplied, it is baked into the TB3 image as a seed and
-copied to `~/.ssh/id_rsa_tb3` at startup, along with its derived public key at
-`~/.ssh/id_rsa_tb3.pub`. This filename also accepts an Ed25519 key. A default SSH config selects it with
-`Host *`, without assuming a robot address or disabling host-key verification.
-The entrypoint enforces `700` on `~/.ssh` and `600` on the private key and config.
-Existing key and config files are preserved; if an existing config does not
-select the lab key, use `ssh -i ~/.ssh/id_rsa_tb3 user@robot-address` explicitly.
-Git tracks the [lab public key](./ssh/id_ed25519_tb3_tp.pub) and ignores the
-private key in `ssh/`. The Docker build context excludes the `ssh/` directory.
-
-Compose runs the image produced by the build script. To rebuild with the key
-at the conventional path, run `build.sh` / `build.ps1` again without extra arguments.
-For a custom key path, supply the secret and fingerprint again. The public
-fingerprint invalidates the SSH build layer when the key changes; BuildKit
-secret contents alone do not invalidate cached layers.
+Leave `TB3_SSH_KEY_PATH` empty for a session that needs no lab key. Use the same
+Compose file for both workflows. The private key never enters the build context
+or the image.
 
 ## Configure and start the desktop
 

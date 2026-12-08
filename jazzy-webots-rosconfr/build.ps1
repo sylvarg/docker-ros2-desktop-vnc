@@ -8,8 +8,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$WebotsVariant = $WebotsVariant.ToLowerInvariant()
 
-# Match the parent platform; other build options apply to ROSCon only.
+# Forward platform and cache options to the parent build.
 $ParentArguments = @()
 $NextIsPlatform = $false
 foreach ($Argument in $BuildArguments) {
@@ -18,7 +19,7 @@ foreach ($Argument in $BuildArguments) {
         $NextIsPlatform = $false
     } elseif ($Argument -eq '--platform') {
         $NextIsPlatform = $true
-    } elseif ($Argument.StartsWith('--platform=')) {
+    } elseif ($Argument.StartsWith('--platform=') -or $Argument -eq '--no-cache' -or $Argument.StartsWith('--no-cache=')) {
         $ParentArguments += $Argument
     }
 }
@@ -40,8 +41,8 @@ if ($WebotsVariant -eq 'embedded') {
 & docker build `
     @BuildArguments `
     @PlatformArguments `
-    --build-arg BASE_IMAGE_REPOSITORY=ros2-desktop-vnc `
+    --build-arg BASE_IMAGE_REPOSITORY=sylvarg/ros2-desktop-vnc `
     --build-arg "WEBOTS_BACKEND=$WebotsVariant" `
-    -t ros2-desktop-vnc:jazzy-webots-rosconfr `
+    -t sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr `
     $PSScriptRoot
 exit $LASTEXITCODE

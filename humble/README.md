@@ -1,4 +1,4 @@
-# sylvarg/docker-ros2-desktop-vnc:humble
+# sylvarg/ros2-desktop-vnc:humble
 Dockerfile to provide a ROS2 Humble container with gazebo Fortress and VNC, based on [Tiryoh/docker-ros2-desktop-vnc](https://github.com/Tiryoh/docker-ros2-desktop-vnc)
 
 ## Quick Start
@@ -8,24 +8,11 @@ Change the `shm-size` value depending on the situation.
 
 __NOTE__: `--security-opt seccomp=unconfined` flag is required to launch humble image. See https://github.com/Tiryoh/docker-ros2-desktop-vnc/pull/56.
 
-An example `docker-compose.yaml` is provided, e.g.
+From the repository root, set `ROS2_WS_SRC_HOST_DIR` in your `env.*` file and
+run Compose. It builds the Humble image from this checkout.
 
-```
-services:
-  ros-desktop-vnc:
-    image: sylar/ros2-desktop-vnc:humble
-    ## seccomp profile must be deactivated for Ubuntu 22.04
-    security_opt:
-      - seccomp:unconfined
-    shm_size: '512m'
-    restart: unless-stopped
-    container_name: ros2_desktop_vnc
-    hostname: remotepc
-    ## To solve some issue with VNC
-    extra_hosts:
-      - "remotepc:127.0.0.1"
-    volumes:
-      - /path/to/your/ws/src:/home/turtle/ros2_ws/src
+```sh
+docker compose --env-file env.linux -f humble/docker-compose.yaml up -d
 ```
 
 Browse http://127.0.0.1:6080/.
@@ -40,43 +27,35 @@ Consider the robot has an IP address `192.168.0.10`. On the robot, launch `zenoh
 
 ## SSH login with SSH key
 
-A `id_rsa_turtlebot3.pub` file has been added to the repository to allow SSH login to some remote robot without having to type in the password. Upload it to the robot in its own `.ssh/authorized_keys` file. Note that the correspoding private key has been added to the image (in `.ssh/id_rsa_turtlebot3`), which makes it *not that much private*, so please use your own key if security is an issue. SSH config file in `.ssh/config` specifies the key to be used for hosts matching `192.168.*` IP addresses: change this setting if the IP address of the robot is not in this network.
+Install your public key in `~/.ssh/authorized_keys` for the robot account.
+Set `TB3_SSH_KEY_PATH` in your `env.*` file to the absolute path of the
+matching private key. Compose mounts the key read-only and the container
+copies it to `~/.ssh/id_rsa_turtlebot3` at startup. A new SSH config selects
+that identity for `192.168.*` hosts. Leave the variable empty if you only
+need the simulator.
+
+If your robots still authorize the old key that was shipped with Humble,
+replace it with a new key pair and remove the old public key from their
+`authorized_keys` files.
 
 ## Build
 
-From the repository root, with Docker running, build a local image on macOS or Linux:
+From the repository root on macOS or Linux:
 
 ```sh
 bash humble/build.sh
 ```
 
-Windows PowerShell (Docker configured for Linux containers):
+On Windows PowerShell with Docker configured for Linux containers:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\humble\build.ps1
 ```
 
-The scripts tag the result as `ros2-desktop-vnc:humble` and
-`sylar/ros2-desktop-vnc:humble`, the historical name used by the supplied Compose
-file. Docker chooses the target architecture by default. Extra Docker build
-arguments are forwarded, for example:
-
-```sh
-bash humble/build.sh --no-cache
-```
-
-The build context is always this directory, even when the script is called from
-elsewhere. From inside `humble/`, use `bash build.sh` or shorten the script path
-in the PowerShell command to `.\build.ps1`.
-Configure the workspace mount in `docker-compose.yaml`, then start the image:
-
-```sh
-docker compose -f humble/docker-compose.yaml up -d
-```
-
-## Docker tags on hub.docker.com
-
-* [`humble`](https://hub.docker.com/r/sylar/ros2-desktop-vnc/tags?page=1&name=humble), which is based on [`humble/Dockerfile`](./humble/Dockerfile)
+Both scripts use the `sylvarg/ros2-desktop-vnc:humble` tag from Compose and
+resolve the build context relative to the script. Docker chooses the target
+architecture by default. Append Docker build options such as `--no-cache`
+when needed.
 
 ## Related projects
 

@@ -30,5 +30,5 @@ fi
 docker build \
     "$@" \
     --build-arg "WEBOTS_BACKEND=$BACKEND" \
-    -t "ros2-desktop-vnc:jazzy-webots-$VARIANT" \
+    -t "sylvarg/ros2-desktop-vnc:jazzy-webots-$VARIANT" \
     "$SCRIPT_DIR"

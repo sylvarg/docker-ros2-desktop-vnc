@@ -2,7 +2,7 @@ name: rosconfr
 
 services:
   ros-desktop-vnc:
-    image: ros2-desktop-vnc:jazzy-webots-rosconfr
+    image: sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr
     environment:
       TZ: "${TZ:?Set TZ in the selected env file}"
       VNC_NO_PASSWORD: "true"
@@ -23,3 +23,9 @@ services:
       - type: bind
         source: ${WEBOTS_SHARED_HOST_DIR:?Set WEBOTS_SHARED_HOST_DIR in the selected env file}
         target: /home/turtle/.webots_shared
+      - type: bind
+        source: ${ROSCONFR_SSH_KEY_PATH:-../ssh-key.empty}
+        target: /run/secrets/robot_ssh_key
+        read_only: true
+        bind:
+          create_host_path: false

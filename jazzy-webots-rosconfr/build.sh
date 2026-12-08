@@ -19,8 +19,7 @@ case "${1:-}" in
         ;;
 esac
 
-# Match the parent's architecture if an external cross-build is requested.
-# Other options (secrets, ROSCONFR_REF, cache flags, tags) apply to ROSCon only.
+# Forward platform and cache options to the parent build.
 PARENT_ARGUMENTS=("$VARIANT")
 NEXT_IS_PLATFORM=false
 for argument in "$@"; do
@@ -29,7 +28,7 @@ for argument in "$@"; do
         NEXT_IS_PLATFORM=false
     elif [[ "$argument" == --platform ]]; then
         NEXT_IS_PLATFORM=true
-    elif [[ "$argument" == --platform=* ]]; then
+    elif [[ "$argument" == --platform=* || "$argument" == --no-cache || "$argument" == --no-cache=* ]]; then
         PARENT_ARGUMENTS+=("$argument")
     fi
 done
@@ -46,7 +45,7 @@ fi
 
 docker build \
     "$@" \
-    --build-arg BASE_IMAGE_REPOSITORY=ros2-desktop-vnc \
+    --build-arg BASE_IMAGE_REPOSITORY=sylvarg/ros2-desktop-vnc \
     --build-arg "WEBOTS_BACKEND=$VARIANT" \
-    -t ros2-desktop-vnc:jazzy-webots-rosconfr \
+    -t sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr \
     "$SCRIPT_DIR"

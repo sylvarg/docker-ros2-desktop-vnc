@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$WebotsVariant = $WebotsVariant.ToLowerInvariant()
 
 $Backend = 'external'
 $PlatformArguments = @()
@@ -20,6 +21,6 @@ if ($WebotsVariant -eq 'embedded') {
     @BuildArguments `
     @PlatformArguments `
     --build-arg "WEBOTS_BACKEND=$Backend" `
-    -t "ros2-desktop-vnc:jazzy-webots-$WebotsVariant" `
+    -t "sylvarg/ros2-desktop-vnc:jazzy-webots-$WebotsVariant" `
     $PSScriptRoot
 exit $LASTEXITCODE

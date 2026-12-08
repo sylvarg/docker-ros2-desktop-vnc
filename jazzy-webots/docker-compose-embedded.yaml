@@ -9,7 +9,7 @@ services:
         # Webots is installed inside the image and the container runs the full
         # Linux simulator stack locally.
         WEBOTS_BACKEND: bundled
-    image: ros2-desktop-vnc:jazzy-webots-embedded
+    image: sylvarg/ros2-desktop-vnc:jazzy-webots-embedded
     # Cyberbotics only publishes Linux Webots packages for amd64, therefore the
     # bundled image is intentionally pinned to amd64.
     platform: linux/amd64

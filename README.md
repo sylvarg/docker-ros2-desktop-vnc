@@ -8,7 +8,7 @@ The external Webots variants share the [native Webots host launcher](./local_web
 
 - [`humble/`](./humble/README.md): historical version derived from the original upstream repository
 - [`jazzy-webots/`](./jazzy-webots/README.md): heavily reworked ROS 2 Jazzy image with embedded Webots support on `amd64` and a host-run `external` Webots workflow for macOS and Windows
-- [`jazzy-webots-tb3/`](./jazzy-webots-tb3/README.md): TurtleBot3 image for robotics labs built from the current Jazzy sources, with host-run Webots only, a dedicated wallpaper and an optional SSH key for lab robots
+- [`jazzy-webots-tb3/`](./jazzy-webots-tb3/README.md): TurtleBot3 image for robotics labs built from the current Jazzy sources, with host-run Webots only, a dedicated wallpaper and an optional SSH key supplied through Compose at startup
 - [`jazzy-webots-tb3-ned2/`](./jazzy-webots-tb3-ned2/README.md): extends the TurtleBot3 image with MoveIt 2 and the Niryo driver for real and simulated Ned2 arms
 - [`jazzy-webots-rosconfr/`](./jazzy-webots-rosconfr/README.md): ROSCon France image variant built on top of `jazzy-webots`
 
@@ -20,12 +20,12 @@ with each variant's documented Compose command.
 
 | Variant | macOS / Linux command | Local image tag |
 | --- | --- | --- |
-| Humble | `bash humble/build.sh` | `ros2-desktop-vnc:humble` |
-| Jazzy, host Webots (default) | `bash jazzy-webots/build.sh` | `ros2-desktop-vnc:jazzy-webots-external` |
-| Jazzy, container Webots | `bash jazzy-webots/build.sh embedded` | `ros2-desktop-vnc:jazzy-webots-embedded` |
-| TurtleBot3 | `bash jazzy-webots-tb3/build.sh` | `ros2-desktop-vnc:jazzy-webots-tb3` |
-| TurtleBot3 + Ned2 | `bash jazzy-webots-tb3-ned2/build.sh` | `ros2-desktop-vnc:jazzy-webots-tb3-ned2` |
-| ROSCon France | `bash jazzy-webots-rosconfr/build.sh` | `ros2-desktop-vnc:jazzy-webots-rosconfr` |
+| Humble | `bash humble/build.sh` | `sylvarg/ros2-desktop-vnc:humble` |
+| Jazzy, host Webots (default) | `bash jazzy-webots/build.sh` | `sylvarg/ros2-desktop-vnc:jazzy-webots-external` |
+| Jazzy, container Webots | `bash jazzy-webots/build.sh embedded` | `sylvarg/ros2-desktop-vnc:jazzy-webots-embedded` |
+| TurtleBot3 | `bash jazzy-webots-tb3/build.sh` | `sylvarg/ros2-desktop-vnc:jazzy-webots-tb3` |
+| TurtleBot3 + Ned2 | `bash jazzy-webots-tb3-ned2/build.sh` | `sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2` |
+| ROSCon France | `bash jazzy-webots-rosconfr/build.sh` | `sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr` |
 
 Every variant also provides `build.ps1`. For example, on Windows PowerShell:
 
@@ -37,22 +37,22 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\jazzy-webots-rosconfr\
 Jazzy and ROSCon default to `external`; select `embedded` in Bash or
 `-WebotsVariant embedded` in PowerShell for container Webots. Embedded builds
 always target `linux/amd64`. ROSCon rebuilds its matching Jazzy parent from this
-checkout before building the derived image. TB3 and Ned2 keep their documented
-parent-image workflows and optional SSH-key support.
+checkout before building the derived image. TB3 and Ned2 build their parents from this checkout. `--no-cache` applies
+to all images in the TB3, Ned2 and ROSCon build chains.
 
 The external image is also the shared parent of the TB3 and ROSCon variants:
 
 ```text
-ros2-desktop-vnc:jazzy-webots-external
-├── ros2-desktop-vnc:jazzy-webots-tb3
-│   └── ros2-desktop-vnc:jazzy-webots-tb3-ned2
-└── ros2-desktop-vnc:jazzy-webots-rosconfr
+sylvarg/ros2-desktop-vnc:jazzy-webots-external
+├── sylvarg/ros2-desktop-vnc:jazzy-webots-tb3
+│   └── sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2
+└── sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr
 ```
 
 The scripts resolve their build context relative to their own location, so they
 also work from another current directory. Additional Docker build arguments can
 be appended, for example `bash jazzy-webots/build.sh external --no-cache`.
-See the individual READMEs for variant-specific options and SSH secrets.
+See the individual READMEs for variant-specific build options and optional SSH setup through Compose.
 
 ## Repository Contents
 

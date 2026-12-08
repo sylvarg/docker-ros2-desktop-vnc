@@ -1,8 +1,5 @@
-# syntax=docker/dockerfile:1.7
-
-# build.sh / build.ps1 build this parent from the current jazzy-webots sources,
-# with native Webots omitted. No published parent image is required.
-ARG BASE_IMAGE=ros2-desktop-vnc:jazzy-webots-external
+# build.sh / build.ps1 build this parent from the current jazzy-webots sources.
+ARG BASE_IMAGE=sylvarg/ros2-desktop-vnc:jazzy-webots-external
 FROM ${BASE_IMAGE}
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -27,8 +24,8 @@ RUN apt-get update -q && \
 # rosdep and the usual ROS desktop dependencies already come from the parent.
 # Resolve build dependencies only: the upstream repository also ships optional
 # Cartographer/Nav2 launch packages whose runtime stacks are intentionally absent.
-# Keep this layer before the wallpaper and SSH customization so those changes do
-# not force a rebuild of the robot packages.
+# Keep this layer before the desktop customization so those changes do not force
+# a rebuild of the robot packages.
 RUN install -d "${TURTLEBOT3_WS}/src" && \
     git clone --depth 1 --branch jazzy https://github.com/ROBOTIS-GIT/DynamixelSDK.git "${TURTLEBOT3_WS}/src/DynamixelSDK" && \
     git clone --depth 1 --branch jazzy https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git "${TURTLEBOT3_WS}/src/turtlebot3_msgs" && \
@@ -71,25 +68,6 @@ RUN sed -i 's/ROBOT_IP/TB3_IP/g' "${ROS_DESKTOP_VNC_DIR}/bashrc.sh" && \
     for bashrc_path in /etc/skel/.bashrc /root/.bashrc; do \
         printf '\n# Adresse IP du TurtleBot3 pour la commande zenoh.\n# Modifier cette ligne puis recharger avec : sb\nexport TB3_IP=192.168.0.248\n' >> "$bashrc_path"; \
     done
-
-# The inherited entrypoint seeds ~/.ssh without overwriting existing files and
-# enforces ownership and permissions. The optional key becomes part of the image.
-# BuildKit secrets do not invalidate the cache: pass the public fingerprint when
-# adding or replacing a key so this layer cannot reuse a different SSH seed.
-ARG TB3_SSH_KEY_FINGERPRINT=none
-RUN --mount=type=secret,id=tb3_ssh_key,required=false \
-    : "${TB3_SSH_KEY_FINGERPRINT}" && \
-    if [[ -f /run/secrets/tb3_ssh_key ]]; then \
-        install -d -m 700 /etc/skel/.ssh && \
-        install -m 600 /run/secrets/tb3_ssh_key /etc/skel/.ssh/id_rsa_tb3 && \
-        ssh-keygen -y -f /run/secrets/tb3_ssh_key > /etc/skel/.ssh/id_rsa_tb3.pub && \
-        chmod 644 /etc/skel/.ssh/id_rsa_tb3.pub && \
-        printf '%s\n' \
-            'Host *' \
-            '    IdentityFile ~/.ssh/id_rsa_tb3' \
-            > /etc/skel/.ssh/config && \
-        chmod 600 /etc/skel/.ssh/config; \
-    fi
 
 # Desktop startup, ROS shell defaults, Webots patches and SSH initialization
 # are inherited unchanged from the parent image.

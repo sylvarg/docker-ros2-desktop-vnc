@@ -1,6 +1,9 @@
 services:
   ros-desktop-vnc:
-    image: sylar/ros2-desktop-vnc:humble
+    image: sylvarg/ros2-desktop-vnc:humble
+    build: .
+    # Legacy Hub images may contain the original SSH key.
+    pull_policy: build
     ## Network mode, default is bridge
     #network_mode: host
     #ipc: host
@@ -23,4 +26,10 @@ services:
     ports:
      - "6080:6080"
     volumes:
-      - /path/to/your/ws/src:/home/turtle/ros2_ws/src
+      - ${ROS2_WS_SRC_HOST_DIR:-/path/to/your/ws/src}:/home/turtle/ros2_ws/src
+      - type: bind
+        source: ${TB3_SSH_KEY_PATH:-../ssh-key.empty}
+        target: /run/secrets/robot_ssh_key
+        read_only: true
+        bind:
+          create_host_path: false

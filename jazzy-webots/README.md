@@ -1,4 +1,4 @@
-# sylvarg/docker-ros2-desktop-vnc:jazzy-webots
+# Jazzy Webots
 
 This directory contains the `jazzy-webots` variant of the repository. Unlike the other [`humble/`](../humble/README.md) version of this repository (where Gazebo is used), the ROS 2 Jazzy image has been substantially reworked to support Webots (no Gazebo here), with two Webots "modes":
 
@@ -7,10 +7,10 @@ This directory contains the `jazzy-webots` variant of the repository. Unlike the
 
 The main goal of this rewrite is to keep a usable image for Linux `amd64`, while also enabling performant host-run Webots workflows on macOS and Windows when keeping the simulator outside the container is preferable.
 
-For now, the following tags are available, depending on the architecture and the way Webots is installed:
+The two Webots modes use these image tags.
 
-- `sylvarg/docker-ros2-desktop-vnc:jazzy-webots-embedded`: AMD64 **only** version with Webots installed inside the image
-- `sylvarg/docker-ros2-desktop-vnc:jazzy-webots-external`: AMD64 **and** ARM64 version without Webots installed inside the image ; it has been tested on macOS 26 for now and it allows a native host Webots installation to be controlled and to communicate with the container. The same container-side workflow is now documented for Windows with a dedicated PowerShell helper, although it still needs validation on a real Windows setup. AFAIK this remains the only practical way to work with Webots on macOS (note that thanks to emulation, the `jazzy-webots-embedded` version actually works on macOS, but is very very (very) slow).
+- `sylvarg/ros2-desktop-vnc:jazzy-webots-embedded`: AMD64 **only** version with Webots installed inside the image
+- `sylvarg/ros2-desktop-vnc:jazzy-webots-external`: AMD64 **and** ARM64 version without Webots installed inside the image ; it has been tested on macOS 26 for now and it allows a native host Webots installation to be controlled and to communicate with the container. The same container-side workflow is now documented for Windows with a dedicated PowerShell helper, although it still needs validation on a real Windows setup. AFAIK this remains the only practical way to work with Webots on macOS (note that thanks to emulation, the `jazzy-webots-embedded` version actually works on macOS, but is very very (very) slow).
 
 ## Build images
 
@@ -23,14 +23,14 @@ bash jazzy-webots/build.sh
 bash jazzy-webots/build.sh external
 ```
 
-This produces `ros2-desktop-vnc:jazzy-webots-external` for Docker's default target
+This produces `sylvarg/ros2-desktop-vnc:jazzy-webots-external` for Docker's default target
 architecture. For Webots inside the Linux container:
 
 ```sh
 bash jazzy-webots/build.sh embedded
 ```
 
-This produces `ros2-desktop-vnc:jazzy-webots-embedded`, always targeting
+This produces `sylvarg/ros2-desktop-vnc:jazzy-webots-embedded`, always targeting
 `linux/amd64`. The script maps the public name `embedded` to the Dockerfile's
 `WEBOTS_BACKEND=bundled` build argument.
 
@@ -71,7 +71,7 @@ Then open `http://127.0.0.1:6080`.
 
 This variant builds and runs:
 
-- the image `ros2-desktop-vnc:jazzy-webots-embedded`
+- the image `sylvarg/ros2-desktop-vnc:jazzy-webots-embedded`
 - a `linux/amd64` container
 - with Webots installed inside the image
 
