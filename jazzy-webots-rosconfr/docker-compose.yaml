@@ -24,7 +24,7 @@ services:
         source: ${WEBOTS_SHARED_HOST_DIR:?Set WEBOTS_SHARED_HOST_DIR in the selected env file}
         target: /home/turtle/.webots_shared
       - type: bind
-        source: ${ROSCONFR_SSH_KEY_PATH:-../ssh-key.empty}
+        source: ${SSH_KEY_PATH:-../ssh-key.empty}
         target: /run/secrets/robot_ssh_key
         read_only: true
         bind:

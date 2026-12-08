@@ -28,7 +28,7 @@ services:
     volumes:
       - ${ROS2_WS_SRC_HOST_DIR:-/path/to/your/ws/src}:/home/turtle/ros2_ws/src
       - type: bind
-        source: ${TB3_SSH_KEY_PATH:-../ssh-key.empty}
+        source: ${SSH_KEY_PATH:-../ssh-key.empty}
         target: /run/secrets/robot_ssh_key
         read_only: true
         bind:

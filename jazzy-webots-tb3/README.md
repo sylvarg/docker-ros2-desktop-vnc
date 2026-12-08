@@ -78,7 +78,7 @@ image built without private keys.
 
 Install the public key for your lab on each TurtleBot3 under the robot account's
 `~/.ssh/authorized_keys`. In the root `env.*` file you pass to Compose, set
-`TB3_SSH_KEY_PATH` to the absolute path of the matching private key on the
+`SSH_KEY_PATH` to the absolute path of the matching private key on the
 host. For the existing lab key, this is the local file at
 `jazzy-webots-tb3/ssh/id_ed25519_tb3_tp`. The repository tracks the
 [lab public key](./ssh/id_ed25519_tb3_tp.pub).
@@ -89,7 +89,7 @@ entrypoint creates a config that selects this identity. If you already manage
 your own SSH config, you can select the lab key with
 `ssh -i ~/.ssh/id_rsa_tb3 user@robot-address`.
 
-Leave `TB3_SSH_KEY_PATH` empty for a session that needs no lab key. Use the same
+Leave `SSH_KEY_PATH` empty for a session that needs no lab key. Use the same
 Compose file for both workflows. The private key never enters the build context
 or the image.
 

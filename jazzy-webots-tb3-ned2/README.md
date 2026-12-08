@@ -44,12 +44,12 @@ du compte utilisé sur le robot. Dans le fichier d'environnement passé à
 correspondante :
 
 ```dotenv
-TB3_SSH_KEY_PATH=/chemin/vers/jazzy-webots-tb3/ssh/id_ed25519_tb3_tp
+SSH_KEY_PATH=/chemin/vers/jazzy-webots-tb3/ssh/id_ed25519_tb3_tp
 ```
 
 Utiliser la même commande Compose que ci-dessus. La clé privée est montée en
 lecture seule et copiée dans `~/.ssh/id_rsa_tb3` avec les droits `600` au
-démarrage. Pour la simulation, laisser `TB3_SSH_KEY_PATH` vide. Voir la
+démarrage. Pour la simulation, laisser `SSH_KEY_PATH` vide. Voir la
 [configuration SSH du TB3](../jazzy-webots-tb3/README.md#optional-ssh-key-for-the-labs)
 pour les détails.
 

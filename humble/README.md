@@ -28,7 +28,7 @@ Consider the robot has an IP address `192.168.0.10`. On the robot, launch `zenoh
 ## SSH login with SSH key
 
 Install your public key in `~/.ssh/authorized_keys` for the robot account.
-Set `TB3_SSH_KEY_PATH` in your `env.*` file to the absolute path of the
+Set `SSH_KEY_PATH` in your `env.*` file to the absolute path of the
 matching private key. Compose mounts the key read-only and the container
 copies it to `~/.ssh/id_rsa_turtlebot3` at startup. A new SSH config selects
 that identity for `192.168.*` hosts. Leave the variable empty if you only

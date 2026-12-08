@@ -61,10 +61,10 @@ Use `env.linux` on Linux. On Windows PowerShell:
 
 ## Optional SSH private key
 
-In the root `env.*` file passed to Compose, set `ROSCONFR_SSH_KEY_PATH` to the
+In the root `env.*` file passed to Compose, set `SSH_KEY_PATH` to the
 absolute path of the private key on the host. Install the matching public key in
 `~/.ssh/authorized_keys` of the robot account. The same Compose command works
-with `ROSCONFR_SSH_KEY_PATH` empty.
+with `SSH_KEY_PATH` empty.
 
 The key is mounted read-only and copied to `~/.ssh/id_rsa_car_rosconfr` at
 startup. A newly created SSH config selects that identity for `10.10.10.*`.
