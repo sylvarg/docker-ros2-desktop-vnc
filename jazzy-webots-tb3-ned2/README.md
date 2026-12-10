@@ -77,6 +77,10 @@ Sous Linux, remplacer `env.macos` par `env.linux`. Sous Windows PowerShell :
 
 ## Connecter les robots
 
+L'image applique le correctif d'arrêt de MoveIt proposé dans la PR #3828
+et conserve les capacités de `move_group` chargées jusqu'à la fin du processus.
+Le correctif compilé cible MoveIt 2.12.4 et la construction vérifie cette version.
+
 Dans le conteneur, ouvrir `~/.bashrc` avec `eb`, renseigner `TB3_IP` et
 `NED2_IP` avec les adresses des robots attribués, puis recharger avec `sb`.
 `NED2_IP` est vide par défaut et peut le rester en simulation. Si un `.bashrc`
@@ -84,30 +88,36 @@ existant ne contient pas la variable, ajouter la ligne `export NED2_IP="…"`
 avec l'adresse attribuée. Si le fichier provient d'une ancienne image TB3,
 renommer la ligne `export ROBOT_IP=…` en `export TB3_IP=…` pour conserver
 l'adresse du poste.
-La commande `zenoh` se connecte au TB3 attribué et charge le filtre
-`tb3_zenoh.json5`, qui garde les interfaces Ned2 et l'horloge de simulation
-dans le conteneur.
+Le lancement `turtlebot3_bridge` se connecte au TB3 attribué et garde les
+interfaces Ned2 et l'horloge de simulation dans le conteneur. L'alias `zenoh`
+reste disponible pour les postes qui l'utilisent déjà.
 
-Monter le workspace du TP qui contient `ned2_webots` à côté de
-`turtlebot3_webots`, puis compiler le paquet dans le conteneur :
+Monter le workspace du TP qui contient les dossiers `turtlebot3_labs` et
+`ned2_labs`, puis compiler les paquets dans le conteneur :
 
 ```sh
 cd ~/ros2_ws
-colcon build --packages-select ned2_webots --symlink-install
+colcon build --symlink-install --cmake-clean-cache \
+  --packages-select turtlebot3_webots turtlebot3_bridge ned2_webots ned2_bridge ned2_moveit
 source install/setup.bash
 ```
 
-Pour le Ned2, utiliser une des deux commandes :
+Pour connecter le TB3 réel, arrêter sa simulation puis lancer :
 
 ```sh
-# Webots
-ros2 launch ned2_webots ned2.launch.py
-
-# Robot réel attribué
-ros2 launch ned2_webots ned2.launch.py backend:=real robot_ip:="$NED2_IP"
+ros2 launch turtlebot3_bridge bridge.launch.py
 ```
 
-Les deux lancements exposent l'action ROS 2 `/ned2/move_action`. Le pilote
+Pour le Ned2, choisir un mode et lancer chaque commande dans son propre
+terminal. Attendre que le contrôleur soit prêt avant de lancer MoveIt.
+
+| Mode | Premier terminal | Deuxième terminal |
+| --- | --- | --- |
+| Simulation, avec le serveur Webots sur l'hôte | `ros2 launch ned2_webots empty_world.launch.py` | `ros2 launch ned2_moveit moveit.launch.py use_sim_time:=true` |
+| Robot réel attribué | `ros2 launch ned2_bridge bridge.launch.py` | `ros2 launch ned2_moveit moveit.launch.py use_sim_time:=false` |
+
+Arrêter les deux lancements Ned2 avant de changer de mode. MoveIt expose
+l'action ROS 2 `/ned2/move_action` dans les deux cas. Le bridge Niryo
 accède au Ned2 réel via son port TCP 9090. Se reporter à
-`ned2_webots/INSTALLATION_TP.md` dans le workspace pour l'attribution des
+`ned2_labs/INSTALLATION_TP.md` dans le workspace pour l'attribution des
 robots et la recette sur le Wi-Fi.

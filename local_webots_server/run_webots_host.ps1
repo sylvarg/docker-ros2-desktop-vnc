@@ -73,25 +73,19 @@ function Import-EnvFileValues {
     return $values
 }
 
-function Get-WebotsExecutablePath {
+function Get-WebotsExecutableCandidates {
     param(
         [string]$WebotsHome
     )
 
-    $candidates = @(
+    @(
+        (Join-Path $WebotsHome "msys64\ucrt64\bin\webotsw.exe"),
+        (Join-Path $WebotsHome "msys64\ucrt64\bin\webots.exe"),
         (Join-Path $WebotsHome "msys64\mingw64\bin\webotsw.exe"),
         (Join-Path $WebotsHome "msys64\mingw64\bin\webots.exe"),
         (Join-Path $WebotsHome "webotsw.exe"),
         (Join-Path $WebotsHome "webots.exe")
     )
-
-    foreach ($candidate in $candidates) {
-        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-            return $candidate
-        }
-    }
-
-    return $null
 }
 
 function Get-DefaultWebotsHomeCandidates {
@@ -348,15 +342,16 @@ if ([string]::IsNullOrWhiteSpace($WebotsSharedHostDir)) {
 
 $WebotsHome = Resolve-WebotsHome -ExplicitWebotsHome $WebotsHome
 
-$webotsExecutable = Get-WebotsExecutablePath -WebotsHome $WebotsHome
+$executableCandidates = Get-WebotsExecutableCandidates -WebotsHome $WebotsHome
+$webotsExecutable = $executableCandidates |
+    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+    Select-Object -First 1
 if (-not $webotsExecutable) {
+    $searchedExecutables = $executableCandidates -join "`n  - "
     Write-Error @"
 No supported Webots executable was found under: $WebotsHome
 The Windows helper looked for:
-  - $([System.IO.Path]::Combine($WebotsHome, 'msys64\mingw64\bin\webotsw.exe'))
-  - $([System.IO.Path]::Combine($WebotsHome, 'msys64\mingw64\bin\webots.exe'))
-  - $([System.IO.Path]::Combine($WebotsHome, 'webotsw.exe'))
-  - $([System.IO.Path]::Combine($WebotsHome, 'webots.exe'))
+  - $searchedExecutables
 If your installation lives elsewhere, re-run the script with -WebotsHome or set WEBOTS_HOME explicitly.
 "@
     exit 1

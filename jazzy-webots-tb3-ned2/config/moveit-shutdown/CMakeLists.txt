@@ -1,0 +1,14 @@
+cmake_minimum_required(VERSION 3.16)
+project(moveit_shutdown_fix LANGUAGES CXX)
+
+find_package(moveit_ros_planning REQUIRED)
+set(installed_target moveit_ros_planning::moveit_trajectory_execution_manager)
+get_target_property(installed_includes ${installed_target} INTERFACE_INCLUDE_DIRECTORIES)
+get_target_property(installed_dependencies ${installed_target} INTERFACE_LINK_LIBRARIES)
+
+add_library(moveit_trajectory_execution_manager SHARED trajectory_execution_manager.cpp)
+target_compile_features(moveit_trajectory_execution_manager PRIVATE cxx_std_17)
+target_include_directories(moveit_trajectory_execution_manager PRIVATE ${installed_includes})
+target_link_libraries(moveit_trajectory_execution_manager PRIVATE ${installed_dependencies})
+target_link_options(moveit_trajectory_execution_manager PRIVATE -Wl,--no-undefined)
+set_target_properties(moveit_trajectory_execution_manager PROPERTIES VERSION 2.12.4 SOVERSION 2.12.4)

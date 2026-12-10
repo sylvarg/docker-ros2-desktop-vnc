@@ -77,6 +77,10 @@ selected server.
 
 ## Quick Start
 
+Simulations launched through ROS 2 open with the 3D view and simulation
+controls. Use **Tools** in Webots to open the Scene Tree, Text Editor or a
+console. The launcher applies this layout to its temporary project copy.
+
 ### Embedded (`amd64` only) variant
 
 If you want to build this image, from this directory:

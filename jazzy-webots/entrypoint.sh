@@ -252,6 +252,10 @@ configure_ssh() {
     local identity="${ROBOT_SSH_IDENTITY:-id_rsa_tb3}"
     local host_pattern="${ROBOT_SSH_HOST_PATTERN:-*}"
 
+    if [[ -e "$mounted_key" && ! -f "$mounted_key" ]]; then
+        log "SSH key ignored: SSH_KEY_PATH must point to an existing file on the host."
+        return 0
+    fi
     [[ -s "$mounted_key" ]] || return 0
 
     install -d -m 700 -o "$CONTAINER_USER" -g "$CONTAINER_USER" "$ssh_dir"

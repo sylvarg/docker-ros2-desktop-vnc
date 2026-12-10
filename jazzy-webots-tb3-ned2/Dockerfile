@@ -28,6 +28,25 @@ RUN apt-get update -q && \
     rm -rf build log src/ned-ros2-driver/.git /var/lib/apt/lists/* && \
     chmod -R a+rX "${NED2_WS}"
 
+# MoveIt 2.12.4 unloads controller plugins before releasing their ROS objects.
+# Build the narrowly scoped upstream fix against the exact installed version.
+COPY ./config/moveit-shutdown/ /tmp/moveit-shutdown/
+RUN set -ex; \
+    test "$(dpkg-query -W -f='${Version}' "ros-${ROS_DISTRO}-moveit-ros-planning" | cut -d- -f1)" = 2.12.4; \
+    cd /tmp/moveit-shutdown; \
+    curl -fsSL https://raw.githubusercontent.com/moveit/moveit2/2.12.4/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp -o trajectory_execution_manager.cpp; \
+    echo '5f4509a42dd16fa7d26ee9620a76b4876c2144a5b5ed440aeec5885f59bac62d  trajectory_execution_manager.cpp' | sha256sum -c -; \
+    patch --batch trajectory_execution_manager.cpp < trajectory_execution_manager.patch; \
+    source "/opt/ros/${ROS_DISTRO}/setup.bash"; \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release; \
+    cmake --build build --parallel 2; \
+    install -m 755 build/libmoveit_trajectory_execution_manager.so.2.12.4 \
+        "/opt/ros/${ROS_DISTRO}/lib/libmoveit_trajectory_execution_manager.so.2.12.4"; \
+    mv "/opt/ros/${ROS_DISTRO}/lib/moveit_ros_move_group/move_group" \
+        "/opt/ros/${ROS_DISTRO}/lib/moveit_ros_move_group/move_group.bin"; \
+    install -m 755 move_group "/opt/ros/${ROS_DISTRO}/lib/moveit_ros_move_group/move_group"; \
+    rm -rf /tmp/moveit-shutdown
+
 COPY --chmod=644 ./config/30-ned2.sh ${ROS_DESKTOP_VNC_DIR}/bashrc.d/30-ned2.sh
 
 COPY --chmod=644 ./config/tb3_zenoh.json5 ${ROS_DESKTOP_VNC_DIR}/tb3_zenoh.json5

@@ -63,6 +63,8 @@ def iter_webots_executable_candidates(webots_home: str) -> Iterable[str]:
     if sys.platform == "darwin":
         yield os.path.join(webots_home, "Contents", "MacOS", "webots")
     elif sys.platform == "win32":
+        yield os.path.join(webots_home, "msys64", "ucrt64", "bin", "webotsw.exe")
+        yield os.path.join(webots_home, "msys64", "ucrt64", "bin", "webots.exe")
         yield os.path.join(webots_home, "msys64", "mingw64", "bin", "webotsw.exe")
         yield os.path.join(webots_home, "msys64", "mingw64", "bin", "webots.exe")
         yield os.path.join(webots_home, "webotsw.exe")

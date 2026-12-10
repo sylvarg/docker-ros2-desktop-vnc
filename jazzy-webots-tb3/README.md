@@ -93,6 +93,9 @@ Leave `SSH_KEY_PATH` empty for a session that needs no lab key. Use the same
 Compose file for both workflows. The private key never enters the build context
 or the image.
 
+If the configured path is missing, Docker Compose may create an empty directory
+at that path. The desktop starts and its logs report that the key was ignored.
+
 ## Configure and start the desktop
 
 Use the `env.macos`, `env.linux` or `env.windows` profile at the repository root.
