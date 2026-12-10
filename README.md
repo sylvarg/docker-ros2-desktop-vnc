@@ -54,6 +54,16 @@ also work from another current directory. Additional Docker build arguments can
 be appended, for example `bash jazzy-webots/build.sh external --no-cache`.
 See the individual READMEs for variant-specific build options and optional SSH setup through Compose.
 
+After `docker login`, add `--push` to any Jazzy Bash build script to publish its
+images to Docker Hub under their usual tags.
+
+```bash
+bash jazzy-webots-tb3-ned2/build.sh --no-cache --platform linux/amd64,linux/arm64 --push
+```
+
+This builds and publishes the external Webots base, TurtleBot3, and
+TurtleBot3 + Ned2. The images are also loaded into the local Docker image store.
+
 ## Repository Contents
 
 This repository has been inspired by [Tiryoh/docker-ros2-desktop-vnc](https://github.com/Tiryoh/docker-ros2-desktop-vnc) which has served as a basis for the `humble` version of the image. Since then, I have also reworked on image variants adapted to different ROS 2 versions (Jazzy for now), still with a noVNC integration to access the graphical desktop from a browser. **This version will be used during the Hackathon taking place in Paris for the [ROSCon France 2026](https://roscon.ros.org/fr/2026/)**.

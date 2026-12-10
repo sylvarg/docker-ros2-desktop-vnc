@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../jazzy-webots/build-common.sh"
+
 VARIANT=external
 case "${1:-}" in
     external|embedded)
@@ -19,7 +21,7 @@ case "${1:-}" in
         ;;
 esac
 
-# Forward platform and cache options to the parent build.
+# Forward platform, cache and publication options to the parent build.
 PARENT_ARGUMENTS=("$VARIANT")
 NEXT_IS_PLATFORM=false
 for argument in "$@"; do
@@ -28,8 +30,10 @@ for argument in "$@"; do
         NEXT_IS_PLATFORM=false
     elif [[ "$argument" == --platform ]]; then
         NEXT_IS_PLATFORM=true
-    elif [[ "$argument" == --platform=* || "$argument" == --no-cache || "$argument" == --no-cache=* ]]; then
-        PARENT_ARGUMENTS+=("$argument")
+    else
+        case "$argument" in
+            --platform=*|--no-cache|--no-cache=*|--push|--push=*) PARENT_ARGUMENTS+=("$argument") ;;
+        esac
     fi
 done
 if [[ "$NEXT_IS_PLATFORM" == true ]]; then
@@ -43,9 +47,8 @@ if [[ "$VARIANT" == embedded ]]; then
     set -- "$@" --platform linux/amd64
 fi
 
-docker build \
+build_webots_image "$SCRIPT_DIR" \
     "$@" \
     --build-arg BASE_IMAGE_REPOSITORY=sylvarg/ros2-desktop-vnc \
     --build-arg "WEBOTS_BACKEND=$VARIANT" \
-    -t sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr \
-    "$SCRIPT_DIR"
+    -t sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr

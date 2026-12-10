@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/build-common.sh"
+
 VARIANT=external
 case "${1:-}" in
     external|embedded)
@@ -27,8 +29,7 @@ fi
 
 # Extra tags/options are accepted; the selected backend and embedded platform
 # are applied last so the resulting standard tag always describes the image.
-docker build \
+build_webots_image "$SCRIPT_DIR" \
     "$@" \
     --build-arg "WEBOTS_BACKEND=$BACKEND" \
-    -t "sylvarg/ros2-desktop-vnc:jazzy-webots-$VARIANT" \
-    "$SCRIPT_DIR"
+    -t "sylvarg/ros2-desktop-vnc:jazzy-webots-$VARIANT"
