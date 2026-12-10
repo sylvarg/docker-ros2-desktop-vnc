@@ -2,7 +2,10 @@ name: rosconfr
 
 services:
   ros-desktop-vnc:
-    image: sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr
+    image: &desktop-image sylvarg/ros2-desktop-vnc:jazzy-webots-rosconfr
+    depends_on:
+      time-sync:
+        condition: service_started
     environment:
       TZ: "${TZ:?Set TZ in the selected env file}"
       VNC_NO_PASSWORD: "true"
@@ -29,3 +32,9 @@ services:
         read_only: true
         bind:
           create_host_path: false
+
+  time-sync:
+    extends:
+      file: ../jazzy-webots/docker-compose-external.yaml
+      service: time-sync
+    image: *desktop-image

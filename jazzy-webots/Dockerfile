@@ -250,9 +250,15 @@ RUN install -d /etc/skel/.colcon /etc/skel/Desktop /etc/skel/ros2_ws/src \
     printf '\nif [ -f %s/bashrc.sh ]; then\n  source %s/bashrc.sh\nfi\n' "${ROS_DESKTOP_VNC_DIR}" "${ROS_DESKTOP_VNC_DIR}" >> /etc/skel/.bashrc && \
     printf '\nif [ -f %s/bashrc.sh ]; then\n  source %s/bashrc.sh\nfi\n' "${ROS_DESKTOP_VNC_DIR}" "${ROS_DESKTOP_VNC_DIR}" >> /root/.bashrc
 
+# The Compose time-sync service uses this client.
+RUN apt-get update -q && \
+    apt-get install -y --no-install-recommends chrony && \
+    rm -rf /var/lib/apt/lists/*
+COPY --chmod=755 ./sync-time.sh /usr/local/bin/sync-time
 COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 RUN dos2unix \
     /entrypoint.sh \
+    /usr/local/bin/sync-time \
     ${ROS_DESKTOP_VNC_DIR}/bashrc.sh \
     ${ROS_DESKTOP_VNC_DIR}/xstartup.sh \
     ${ROS_DESKTOP_VNC_DIR}/vnc_run.sh

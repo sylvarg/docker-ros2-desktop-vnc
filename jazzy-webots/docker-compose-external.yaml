@@ -5,7 +5,10 @@ services:
         # Build a Linux container that includes ROS 2 + webots_ros2 but expects
         # the Webots GUI/simulator to run natively on the host OS.
         WEBOTS_BACKEND: external
-    image: sylvarg/ros2-desktop-vnc:jazzy-webots-external
+    image: &desktop-image sylvarg/ros2-desktop-vnc:jazzy-webots-external
+    depends_on:
+      time-sync:
+        condition: service_started
     container_name: ros2_desktop_vnc_jazzy_external
     shm_size: "512m"
     ports:
@@ -28,3 +31,16 @@ services:
       - type: bind
         source: ${WEBOTS_SHARED_HOST_DIR:-/tmp/ros2-desktop-vnc-webots-shared}
         target: ${CONTAINER_WEBOTS_SHARED_DIR:-/home/turtle/.webots_shared}
+
+  time-sync:
+    image: *desktop-image
+    # The desktop service builds or pulls the image for both services.
+    pull_policy: never
+    entrypoint: ["/usr/local/bin/sync-time"]
+    environment:
+      NTP_SERVERS: "${NTP_SERVERS:-}"
+    cap_drop: [ALL]
+    cap_add: [SYS_TIME]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/run]

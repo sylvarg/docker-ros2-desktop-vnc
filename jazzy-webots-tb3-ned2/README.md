@@ -36,6 +36,13 @@ Sous Windows ou Linux, utiliser `env.windows` ou `env.linux` à la racine du dé
 Ouvrir le bureau sur `http://127.0.0.1:6080`. Arrêter l'ancien service s'il
 utilise déjà ce port.
 
+## Synchronisation de l’heure
+
+Compose utilise la synchronisation commune à Jazzy Webots. Sur le Wi-Fi du TP,
+renseigner `NTP_SERVERS` avec l’adresse communiquée par l’encadrant. À domicile,
+laisser cette variable vide pour utiliser les serveurs publics par défaut.
+[Synchronisation de l’heure de Jazzy Webots](../jazzy-webots/README.md#time-synchronisation).
+
 ## Fournir la clé SSH au démarrage
 
 Déployer la clé publique sur chaque TurtleBot3 dans `~/.ssh/authorized_keys`
@@ -70,19 +77,23 @@ Sous Linux, remplacer `env.macos` par `env.linux`. Sous Windows PowerShell :
 
 ## Connecter les robots
 
-Dans le conteneur, renseigner `TB3_IP` dans `~/.bashrc` et recharger avec
-`sb`. Si ce fichier provient d'une ancienne image TB3, renommer la ligne
-`export ROBOT_IP=…` en `export TB3_IP=…` pour conserver l'adresse du poste.
+Dans le conteneur, ouvrir `~/.bashrc` avec `eb`, renseigner `TB3_IP` et
+`NED2_IP` avec les adresses des robots attribués, puis recharger avec `sb`.
+`NED2_IP` est vide par défaut et peut le rester en simulation. Si un `.bashrc`
+existant ne contient pas la variable, ajouter la ligne `export NED2_IP="…"`
+avec l'adresse attribuée. Si le fichier provient d'une ancienne image TB3,
+renommer la ligne `export ROBOT_IP=…` en `export TB3_IP=…` pour conserver
+l'adresse du poste.
 La commande `zenoh` se connecte au TB3 attribué et charge le filtre
 `tb3_zenoh.json5`, qui garde les interfaces Ned2 et l'horloge de simulation
 dans le conteneur.
 
-Monter le workspace du TP qui contient `ned2_simulation` à côté de
-`tb3_simulation`, puis compiler le paquet dans le conteneur :
+Monter le workspace du TP qui contient `ned2_webots` à côté de
+`turtlebot3_webots`, puis compiler le paquet dans le conteneur :
 
 ```sh
 cd ~/ros2_ws
-colcon build --packages-select ned2_simulation --symlink-install
+colcon build --packages-select ned2_webots --symlink-install
 source install/setup.bash
 ```
 
@@ -90,14 +101,13 @@ Pour le Ned2, utiliser une des deux commandes :
 
 ```sh
 # Webots
-ros2 launch ned2_simulation ned2.launch.py
+ros2 launch ned2_webots ned2.launch.py
 
 # Robot réel attribué
-export NED2_IP=192.168.0.42
-ros2 launch ned2_simulation ned2.launch.py backend:=real robot_ip:="$NED2_IP"
+ros2 launch ned2_webots ned2.launch.py backend:=real robot_ip:="$NED2_IP"
 ```
 
 Les deux lancements exposent l'action ROS 2 `/ned2/move_action`. Le pilote
 accède au Ned2 réel via son port TCP 9090. Se reporter à
-`ned2_simulation/INSTALLATION_TP.md` dans le workspace pour l'attribution des
+`ned2_webots/INSTALLATION_TP.md` dans le workspace pour l'attribution des
 robots et la recette sur le Wi-Fi.

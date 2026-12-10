@@ -57,6 +57,24 @@ PowerShell command to `.\build.ps1`.
 After building, start the chosen image using the Compose instructions below.
 For an already-built image, use `up -d` instead of `up --build`.
 
+## Time synchronisation
+
+Compose starts `time-sync` alongside the desktop for the Jazzy Webots images
+and their TB3, TB3 + Ned2 and ROSCon France variants. The desktop starts as
+soon as the service is launched, while the NTP requests run in the background.
+Set `NTP_SERVERS` in the `.env` profile passed to Compose with `--env-file`.
+On the lab network, enter the NTP server address provided by the instructor.
+Separate multiple server names with spaces, in priority order. When the
+variable is empty, the service tries `time.cloudflare.com` then `ntp.ubuntu.com`.
+Each attempt uses UDP port 123 and lasts up to six seconds.
+The system keeps its current time until a server responds. The service then
+adjusts the shared clock once, which can happen after the desktop opens.
+On Linux this is the host clock, and on Docker Desktop it is the Linux VM
+clock. Only `time-sync` receives `SYS_TIME`. Set `NTP_SERVERS=off` to skip
+synchronisation.
+Use `logs time-sync` with the same Compose and environment files to see the
+selected server.
+
 ## Quick Start
 
 ### Embedded (`amd64` only) variant
@@ -75,13 +93,16 @@ This variant builds and runs:
 - a `linux/amd64` container
 - with Webots installed inside the image
 
-You can also directly use the following example compose file:
+Save this example beside `docker-compose-embedded.yaml` to mount a workspace.
 
 ```yaml
 name: ros2-jazzy
 services:
   ros-desktop-vnc-jazzy:
     image: sylvarg/ros2-desktop-vnc:jazzy-webots-embedded
+    depends_on:
+      time-sync:
+        condition: service_started
     container_name: ros2_desktop_vnc_jazzy
     platform: linux/amd64
     shm_size: "512m"
@@ -97,6 +118,10 @@ services:
     restart: unless-stopped          
     volumes:
       - /path/to/your/ws/src:/home/turtle/ros2_ws/src
+  time-sync:
+    extends:
+      file: docker-compose-embedded.yaml
+      service: time-sync
 ```
 
 ### External (`amd64` and `arm64`) variant
@@ -122,13 +147,16 @@ $env:WEBOTS_SHARED_HOST_DIR = Join-Path $env:TEMP "ros2-desktop-vnc-webots-share
 docker compose -f docker-compose-external.yaml up --build
 ```
 
-You can also use directly the following example compose file:
+Save this example beside `docker-compose-external.yaml` to customise the launch.
 
 ```yaml
 name: ros2-jazzy
 services:
   ros-desktop-vnc-jazzy:
     image: sylvarg/ros2-desktop-vnc:jazzy-webots-external
+    depends_on:
+      time-sync:
+        condition: service_started
     container_name: ros2_desktop_vnc_jazzy_external
     shm_size: "512m"
     ports:
@@ -147,6 +175,10 @@ services:
       - type: bind
         source: ${WEBOTS_SHARED_HOST_DIR:-/tmp/ros2-desktop-vnc-webots-shared}
         target: ${CONTAINER_WEBOTS_SHARED_DIR:-/home/turtle/.webots_shared}
+  time-sync:
+    extends:
+      file: docker-compose-external.yaml
+      service: time-sync
 ```
 
 2. From the `jazzy-webots` directory, start the shared Webots server on the host:

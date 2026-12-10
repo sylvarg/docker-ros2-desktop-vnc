@@ -2,7 +2,10 @@ name: ros2-jazzy-tb3
 
 services:
   ros-desktop-vnc:
-    image: sylvarg/ros2-desktop-vnc:jazzy-webots-tb3
+    image: &desktop-image sylvarg/ros2-desktop-vnc:jazzy-webots-tb3
+    depends_on:
+      time-sync:
+        condition: service_started
     container_name: ros2_desktop_vnc_jazzy_tb3
     environment:
       TZ: "${TZ:-Europe/Paris}"
@@ -28,3 +31,9 @@ services:
         read_only: true
         bind:
           create_host_path: false
+
+  time-sync:
+    extends:
+      file: ../jazzy-webots/docker-compose-external.yaml
+      service: time-sync
+    image: *desktop-image

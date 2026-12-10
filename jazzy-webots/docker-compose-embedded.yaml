@@ -9,7 +9,10 @@ services:
         # Webots is installed inside the image and the container runs the full
         # Linux simulator stack locally.
         WEBOTS_BACKEND: bundled
-    image: sylvarg/ros2-desktop-vnc:jazzy-webots-embedded
+    image: &desktop-image sylvarg/ros2-desktop-vnc:jazzy-webots-embedded
+    depends_on:
+      time-sync:
+        condition: service_started
     # Cyberbotics only publishes Linux Webots packages for amd64, therefore the
     # bundled image is intentionally pinned to amd64.
     platform: linux/amd64
@@ -27,3 +30,10 @@ services:
       - "6080:6080"
     # volumes:
     #   - /path/to/your/ws/src:/home/turtle/ros2_ws/src
+
+  time-sync:
+    extends:
+      file: docker-compose-external.yaml
+      service: time-sync
+    image: *desktop-image
+    platform: linux/amd64
